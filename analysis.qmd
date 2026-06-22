@@ -14,30 +14,45 @@ suppressPackageStartupMessages(library(tidyverse))
 
 This analysis explores the historical trend of named storms in the Atlantic basin using the `storms` dataset from the `dplyr` package. Named storms include tropical storms, hurricanes, and other systems that have been officially named (excluding unnamed tropical depressions labeled with standard identification codes like AL01).
 
-The plot below shows the total number of named storms recorded each year from 1975 onwards.
+The plot below shows the annual count of tropical depressions, tropical storms, and hurricanes from 1975 onwards.
 
 ```{r}
 #| label: fig-storms-trend
-#| fig-cap: "Annual number of named storms in the Atlantic (1975–2022)"
+#| fig-cap: "Annual count of tropical depressions, tropical storms, and hurricanes in the Atlantic (1975–2022)"
 #| warning: false
 #| message: false
 
-# Filter out unnamed storms (typically formatted as ALxxYYYY or similar)
-named_storms <- storms %>%
+# Filter out unnamed storms and select specific status types
+storm_counts <- storms %>%
   filter(!str_detect(name, "^(AL|Al)[0-9]")) %>%
-  distinct(year, name) %>%
-  count(year, name = "num_storms")
+  filter(status %in% c("tropical depression", "tropical storm", "hurricane")) %>%
+  mutate(status = factor(status, levels = c("tropical depression", "tropical storm", "hurricane"))) %>%
+  distinct(year, name, status) %>%
+  count(year, status, name = "count") %>%
+  complete(year, status, fill = list(count = 0))
 
-# Plot the trend over the years
-ggplot(named_storms, aes(x = year, y = num_storms)) +
-  geom_line(color = "#1f77b4", linewidth = 1) +
-  geom_point(color = "#0f3b5c", size = 2) +
+# Plot stacked area chart
+ggplot(storm_counts, aes(x = year, y = count, fill = status)) +
+  geom_area(position = "stack", alpha = 0.8) +
+  scale_fill_manual(
+    values = c(
+      "tropical depression" = "#9ecae1",
+      "tropical storm" = "#fdae61",
+      "hurricane" = "#d73027"
+    ),
+    labels = c(
+      "tropical depression" = "Tropical Depression",
+      "tropical storm" = "Tropical Storm",
+      "hurricane" = "Hurricane"
+    ),
+    name = "Storm Type"
+  ) +
   theme_minimal(base_size = 12) +
   labs(
-    title = "Number of Named Storms per Year",
+    title = "Number of Storms per Year by Type",
     subtitle = "Data source: dplyr::storms",
     x = "Year",
-    y = "Count of Named Storms"
+    y = "Count of Storms"
   ) +
   scale_x_continuous(breaks = seq(1975, 2025, by = 5))
 ```
