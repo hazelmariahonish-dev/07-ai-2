@@ -1,0 +1,15 @@
+# R history and session files
+.Rhistory
+.RData
+.RData-tmp
+.Ruserdata
+
+# RStudio project settings
+.Rproj.user/
+
+# Quarto build and cache directories
+.quarto/
+*_cache/
+
+# Do NOT ignore HTML files
+!*.html

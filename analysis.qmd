@@ -1,0 +1,43 @@
+---
+title: "Exploring Storms"
+author: "Hazel Maria Honish"
+execute:
+  echo: false
+---
+
+```{r setup}
+#| include: false
+suppressPackageStartupMessages(library(tidyverse))
+```
+
+## Named Storms per Year
+
+This analysis explores the historical trend of named storms in the Atlantic basin using the `storms` dataset from the `dplyr` package. Named storms include tropical storms, hurricanes, and other systems that have been officially named (excluding unnamed tropical depressions labeled with standard identification codes like AL01).
+
+The plot below shows the total number of named storms recorded each year from 1975 onwards.
+
+```{r}
+#| label: fig-storms-trend
+#| fig-cap: "Annual number of named storms in the Atlantic (1975–2022)"
+#| warning: false
+#| message: false
+
+# Filter out unnamed storms (typically formatted as ALxxYYYY or similar)
+named_storms <- storms %>%
+  filter(!str_detect(name, "^(AL|Al)[0-9]")) %>%
+  distinct(year, name) %>%
+  count(year, name = "num_storms")
+
+# Plot the trend over the years
+ggplot(named_storms, aes(x = year, y = num_storms)) +
+  geom_line(color = "#1f77b4", linewidth = 1) +
+  geom_point(color = "#0f3b5c", size = 2) +
+  theme_minimal(base_size = 12) +
+  labs(
+    title = "Number of Named Storms per Year",
+    subtitle = "Data source: dplyr::storms",
+    x = "Year",
+    y = "Count of Named Storms"
+  ) +
+  scale_x_continuous(breaks = seq(1975, 2025, by = 5))
+```
